@@ -1,0 +1,3 @@
+# Uses the terminal's default foreground throughout.
+prompt_left = "{bold}{cwd}{reset}{dim}{branch}{reset} {char} "
+prompt_right = ""

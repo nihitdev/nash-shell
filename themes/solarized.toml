@@ -1,0 +1,3 @@
+# Solarized blue and cyan.
+prompt_left = "{#268bd2}{cwd}{reset}{#2aa198}{branch}{reset} {arrow} "
+prompt_right = "{#859900}{mode}{reset}{fail}"

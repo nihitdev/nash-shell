@@ -51,33 +51,124 @@ ranges and unsupported actions report an error and leave the previous setting in
 
 ## Native prompt and themes
 
+### Try a theme
+
+Run these commands inside Nash. `theme` prints the active selection on the first line and
+the bundled names on the second. Switching themes takes effect at the next prompt.
+
 ```sh
 config set prompt.engine native
-config set prompt.theme catppuccin
+theme miku
+theme
 ```
 
-Installed themes: minimal, classic, modern, catppuccin, rose-pine, tokyo-night, gruvbox,
-nord, dracula, monochrome and nebula, plus inherited default/rice/power/mono templates. Themes need
-the installed data files; when running only from a checkout, pass an explicit path such as
-`config set prompt.theme ./themes/catppuccin.conf` from the repository root.
+From an uninstalled checkout, run `theme ./themes/miku.toml` inside Nash from the
+repository root. Use explicit paths for any bundled file in the catalog below.
 
-Prompt templates accept `{cwd}`, `{base}`, `{user}`, `{host}`, `{branch}`, `{status}`,
-`{jobs}`, `{time}`, `{arrow}` and `{fail}`. Colors include `{blue}`, `{cyan}`, `{gray}`,
-`{bold}`, `{reset}` and true color such as `{#cba6f7}`. A literal multiline template works:
+### Keep your selection
+
+Add these lines to `~/.config/nash/config.nash` and open a new Nash session.
+If you set `XDG_CONFIG_HOME`, use `$XDG_CONFIG_HOME/nash/config.nash`.
 
 ```sh
-config set prompt.left '{cyan}nash{reset} {cwd}
-{fail}{arrow} '
+config set prompt.engine native
+config set prompt.theme miku
+```
+
+`config get prompt.theme` shows the current selection. For a custom file outside the theme
+directory, use a quoted absolute path so startup can find it from any working directory.
+
+### Bundled themes
+
+Run `theme NAME` with any name below. The filename column shows the file Nash picks
+for an installed name when no personal override exists.
+
+| Name | File | Prompt layout |
+|---|---|---|
+| `miku` | `miku.toml` | Teal directory and pink Git branch on the first line, teal input marker on the second. Failed status on the right. |
+| `catppuccin` | `catppuccin.toml` | Mocha lavender directory and teal Git branch. Failed status on the right. |
+| `tokyo-night` | `tokyo-night.toml` | Blue directory and violet Git branch. Clock and failed status on the right. |
+| `monochrome` | `monochrome.toml` | Terminal foreground, bold directory, dim Git branch, and a plain status marker. |
+| `everforest` | `everforest.toml` | Soft green directory and muted gold Git branch. Failed status on the right. |
+| `kanagawa` | `kanagawa.toml` | Wave blue directory and gold Git branch. POSIX mode indicator and clock on the right. |
+| `solarized` | `solarized.toml` | Blue directory and cyan Git branch. POSIX mode indicator and failed status on the right. |
+| `classic` | `classic.conf` | Green directory and status arrow. Failed status on the right. |
+| `default` | `default.conf` | User, host, blue directory, and Git branch. POSIX mode indicator and clock on the right. |
+| `dracula` | `dracula.conf` | Lavender directory and status arrow. Failed status on the right. |
+| `gruvbox` | `gruvbox.conf` | Olive directory and status arrow. Failed status on the right. |
+| `minimal` | `minimal.conf` | Gray directory and status arrow. Failed status on the right. |
+| `modern` | `modern.conf` | Cyan directory and status arrow. Failed status on the right. |
+| `mono` | `mono.conf` | Plain user, host, directory, and status marker. |
+| `nebula` | `nebula.conf` | Two-line blue frame with Nash label, directory, Git branch, and failure indicator. Clock on the right. |
+| `nord` | `nord.conf` | Frost blue directory and status arrow. Failed status on the right. |
+| `power` | `power.conf` | Colored user and host block with a Powerline separator, directory basename, and Git branch. POSIX mode indicator and clock on the right. |
+| `rice` | `rice.conf` | Star marker, colorful user and host, directory, and Git branch. POSIX mode indicator, clock, and status icon on the right. |
+| `rose-pine` | `rose-pine.conf` | Dusty pink directory and status arrow. Failed status on the right. |
+
+The stock startup prompt is built into Nash. The `default` name also selects a
+bundled template when explicitly loaded with `theme default`.
+
+### Write a custom TOML theme
+
+Create `~/.config/nash/themes/my-theme.toml` (or use your XDG config directory).
+Both top-level keys must be strings. Use an empty right template to hide it.
+Keep a trailing space on the left template to separate the prompt from your input.
+
+```toml
+prompt_left = "{bold}{#39c5bb}{cwd}{reset}{#ff77aa}{branch}{reset}\n{arrow} "
+prompt_right = "{dim}{time}{reset} {fail}"
+```
+
+Run `theme my-theme` to preview it. Run the command again after edits to reload
+both templates. TOML double-quoted strings use `\n` for a line break and
+`\\` for a literal backslash. Legacy `.conf` templates support those same two
+escapes and can still be loaded by path, including the older Catppuccin, Tokyo
+Night, and Monochrome variants.
+
+Named lookup checks these locations in order, trying `.toml` before `.conf`
+for each entry:
+
+1. The named file under `~/.config/nash/themes/` or its XDG equivalent.
+2. The generic personal file `~/.config/nash/theme.toml` or `theme.conf`, with the same XDG rule.
+3. The configured installation's theme directory, then `/usr/local/share/nash/themes/`
+   and `/usr/share/nash/themes/`.
+
+Names containing a slash or ending in `.toml` or `.conf` are read as paths.
+Use `./` for a local path and an absolute path for a template you load at startup.
+
+For quick overrides in `config.nash`, set the theme first and then set either
+template. A later theme command replaces both templates for TOML themes.
+
+```sh
+config set prompt.theme miku
 config set prompt.right '{dim}{time}{reset}'
 ```
 
-Nebula is a two-line blue/lavender native theme with directory, Git branch, failure status and
-an optional right-side clock. Enable it with `config set prompt.theme nebula`. Theme files use
-`\n` for a line break and `\\` for a literal backslash. Reloading a theme replaces its templates.
+### Prompt template reference
 
-Set the theme first, then custom left/right templates; later commands override earlier ones.
-Right prompts display only when they fit on one input row. `NO_COLOR` or `TERM=dumb` disables
-native/editor colors. Unicode glyph appearance depends on your terminal font and `wcwidth`.
+| Token | Expands to |
+|---|---|
+| `{cwd}`, `{base}` | Current directory with home shortened to `~`, or just the directory name. |
+| `{user}`, `{host}` | User name and short hostname. |
+| `{branch}`, `{git}` | Git branch or abbreviated detached commit, with a leading branch marker or in parentheses. Both are empty when Nash finds no Git information. |
+| `{status}`, `{jobs}` | Last exit status and the number of active background jobs. |
+| `{char}`, `{arrow}` | Plain `$` or `!`, or an arrow colored green on success and red on failure. |
+| `{ok}`, `{fail}` | Success/failure icon, or a failure-only icon and exit code. |
+| `{mode}`, `{time}` | POSIX mode indicator when enabled, and local time in 24-hour `HH:MM` format. |
+
+| Style | Tokens |
+|---|---|
+| ANSI foreground | `{black}`, `{red}`, `{green}`, `{yellow}`, `{blue}`, `{magenta}`, `{cyan}`, `{white}` |
+| Bright foreground | `{br_red}`, `{br_green}`, `{br_yellow}`, `{br_blue}`, `{br_magenta}`, `{br_cyan}`, `{br_white}` |
+| 256-color foreground | `{orange}`, `{purple}`, `{pink}`, `{gray}`, `{teal}`, `{lime}` |
+| True-color foreground | `{#RRGGBB}`, for example `{#39c5bb}` |
+| ANSI background | `{on_black}`, `{on_red}`, `{on_green}`, `{on_yellow}`, `{on_blue}`, `{on_magenta}`, `{on_cyan}`, `{on_white}` |
+| Text style | `{bold}`, `{dim}`, `{reset}` |
+
+A right prompt appears only when it fits on the input row alongside typed text and
+suggestions. Native prompt colors honor `colors.enabled`, `NO_COLOR`, and `TERM=dumb`.
+Unicode symbols and ANSI palette colors depend on your terminal font and settings.
+See [theme troubleshooting](TROUBLESHOOTING.md#starship-or-a-theme-is-missing) for common issues.
 
 ## Switch to Starship later
 

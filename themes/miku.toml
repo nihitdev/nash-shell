@@ -1,0 +1,3 @@
+# Teal and pink, inspired by Hatsune Miku.
+prompt_left = "{bold}{#39c5bb}{cwd}{reset}{#ff77aa}{branch}{reset}\n{#39c5bb}{char}{reset} "
+prompt_right = "{#ff77aa}{fail}{reset}"

@@ -30,6 +30,15 @@ Installing does not change the shell in an existing terminal or your account's l
 Nash starts with its own native prompt. Type `exit` or press Ctrl-D on an empty input to return.
 Keep your current login shell while Nash is under development.
 
+## Try a prompt theme
+
+In an installed Nash session, run `theme miku` for a teal-and-pink prompt.
+Run `theme` to see the active selection and bundled names. If you launched a build
+from the repository root, try `theme ./themes/miku.toml`.
+
+See the [theme guide](CONFIGURATION.md#native-prompt-and-themes) for the catalog and
+startup configuration.
+
 ## Make your first config
 
 Create `~/.config/nash/config.nash` with your editor:

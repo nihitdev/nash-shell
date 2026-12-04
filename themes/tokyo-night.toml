@@ -1,0 +1,3 @@
+# Tokyo Night.
+prompt_left = "{#7aa2f7}{cwd}{reset}{#bb9af7}{branch}{reset} {arrow} "
+prompt_right = "{#9ece6a}{time}{reset} {fail}"

@@ -10,6 +10,7 @@
 #include <fstream>
 #include <iostream>
 #include <sys/ioctl.h>
+#include <toml++/toml.hpp>
 #include <unistd.h>
 #include <vector>
 
@@ -258,32 +259,54 @@ std::string make_prompt(const ShellState &st, bool right) {
 }
 
 static std::string theme_search_path(const std::string &name) {
-    if (name.find('/') != std::string::npos)
+    if (name.find('/') != std::string::npos || name.ends_with(".toml") ||
+        name.ends_with(".conf"))
         return name;
-    // 1. user config, 2. ./themes (repo), 3. installed share
-    std::vector<std::string> cands = {
-        config_dir() + "/themes/" + name + ".conf",
-        config_dir() + "/theme.conf",
-        std::string(NASH_THEME_DIR) + "/" + name + ".conf",
-        "/usr/local/share/nash/themes/" + name + ".conf",
-        "/usr/share/nash/themes/" + name + ".conf",
+
+    const std::string user_dir = config_dir();
+    const std::vector<std::string> bases = {
+        user_dir + "/themes/" + name,
+        user_dir + "/theme",
+        std::string(NASH_THEME_DIR) + "/" + name,
+        "/usr/local/share/nash/themes/" + name,
+        "/usr/share/nash/themes/" + name,
     };
-    for (auto &c : cands) {
-        std::ifstream f(c);
-        if (f)
-            return c;
+    for (const auto &base : bases) {
+        for (const auto *extension : {".toml", ".conf"}) {
+            auto path = base + extension;
+            if (std::ifstream(path))
+                return path;
+        }
     }
     return "";
 }
 
 bool load_theme(const std::string &name_or_path, ShellState &st, std::string *err) {
-    std::string path = name_or_path.find('/') != std::string::npos
-                           ? name_or_path
-                           : theme_search_path(name_or_path);
+    std::string path = theme_search_path(name_or_path);
     if (path.empty()) {
         if (err)
             *err = "theme not found: " + name_or_path;
         return false;
+    }
+    if (path.ends_with(".toml")) {
+        try {
+            auto theme = toml::parse_file(path);
+            auto left = theme["prompt_left"].value<std::string>();
+            auto right = theme["prompt_right"].value<std::string>();
+            if (!left || !right) {
+                if (err)
+                    *err = path + ": expected string values for prompt_left and prompt_right";
+                return false;
+            }
+            st.prompt_left = std::move(*left);
+            st.prompt_right = std::move(*right);
+            st.theme_name = name_or_path;
+            return true;
+        } catch (const toml::parse_error &error) {
+            if (err)
+                *err = path + ": " + std::string(error.description());
+            return false;
+        }
     }
     std::ifstream in(path);
     if (!in) {
@@ -322,18 +345,19 @@ bool load_theme(const std::string &name_or_path, ShellState &st, std::string *er
 
 // `theme` builtin lives here so prompt+theme stay in one module.
 int bi_theme(const std::vector<std::string> &a, ShellState &st) {
+    constexpr auto available =
+        "available: default minimal classic modern miku catppuccin rose-pine tokyo-night "
+        "gruvbox nord dracula monochrome nebula rice power mono everforest kanagawa solarized\n";
     if (a.size() == 1) {
         // First line stays machine-readable (`theme | head -1`).
         std::cout << st.theme_name << "\n"
-                  << "available: default minimal classic modern catppuccin rose-pine tokyo-night "
-                     "gruvbox nord dracula monochrome nebula rice power mono\n";
+                  << available;
         return 0;
     }
     std::string err;
     if (!load_theme(a[1], st, &err)) {
         std::cerr << "theme: " << err << "\n"
-                  << "available: default minimal classic modern catppuccin rose-pine tokyo-night "
-                     "gruvbox nord dracula monochrome nebula rice power mono\n";
+                  << available;
         return 1;
     }
     return 0;

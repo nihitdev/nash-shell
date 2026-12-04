@@ -104,5 +104,14 @@ int main() {
     std::string error;
     require(ang::load_theme("./theme.conf", st, &error) && st.prompt_left == "one\ntwo\\three",
             "multiline theme decoding");
+    std::ofstream("theme.toml")
+        << "prompt_left = \"one\\ntwo\\\\three\" # comment\nprompt_right = ''\n";
+    require(ang::load_theme("theme.toml", st, &error) && st.prompt_left == "one\ntwo\\three" &&
+                st.prompt_right.empty() && st.theme_name == "theme.toml",
+            "TOML theme decoding");
+    std::ofstream("broken.toml") << "prompt_left = 'changed'\nprompt_right = 42\n";
+    require(!ang::load_theme("./broken.toml", st, &error) && st.prompt_left == "one\ntwo\\three" &&
+                st.theme_name == "theme.toml",
+            "invalid TOML theme leaves the active theme intact");
     std::cout << "completion and theme checks passed\n";
 }

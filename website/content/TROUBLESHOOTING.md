@@ -37,9 +37,25 @@ Run `has starship` followed by `echo $?`: zero means found. Run `integrations` f
 Nash falls back to native if Starship is missing/fails/times out. Starship reads its own config;
 inspect `echo "$STARSHIP_CONFIG"` if it picks a different file than expected.
 
-Named native themes need installed data files. Run from the checkout with an explicit theme
-path, or install first. A custom `prompt.left` after the theme command overrides the theme.
-Nerd Font symbols depend on your terminal font; true-color support depends on your terminal.
+- **Theme name is listed but fails to load.** Install the theme data or use an explicit
+  path such as `theme ./themes/miku.toml` from the repository root. `theme` lists bundled
+  names even when the data files are missing.
+- **The theme loads but the prompt looks the same.** Run `config get prompt.engine`.
+  Run `config set prompt.engine native` to see the Nash theme. Check for later
+  `prompt.left` or `prompt.right` overrides in `config.nash`.
+- **The theme loads in this session but disappears on restart.** Save
+  `config set prompt.theme NAME` in your interactive `config.nash`. If you use a file path, make
+  it absolute so the startup directory does not matter.
+- **A custom TOML theme reports a parse error.** Check that both `prompt_left` and
+  `prompt_right` exist at the top level and are strings. Run `theme /absolute/path.toml`
+  to test the file directly.
+- **Colors, symbols, or the right prompt are missing.** Check `colors.enabled`,
+  `NO_COLOR`, and `TERM` for colors. Your terminal font controls glyphs, including the
+  Powerline symbol in `power`. Widen the terminal or shorten the templates if the
+  right prompt has no room.
+
+See the [theme guide](CONFIGURATION.md#native-prompt-and-themes) for lookup order
+and template examples.
 
 ## An alias or startup tool fails
 

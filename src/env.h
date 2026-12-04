@@ -26,7 +26,7 @@ struct ShellState {
     std::string shell_name = "nash";
     std::string theme_name = "default";
 
-    // Prompt templates (see prompt.cpp + themes/*.conf).
+    // Prompt templates (see prompt.cpp + the themes directory).
     std::string prompt_left;
     std::string prompt_right;
 

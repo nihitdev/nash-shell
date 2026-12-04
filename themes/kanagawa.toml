@@ -1,0 +1,3 @@
+# Kanagawa Wave.
+prompt_left = "{#7e9cd8}{cwd}{reset}{#e6c384}{branch}{reset} {arrow} "
+prompt_right = "{#c8c093}{mode}{time}{reset}"

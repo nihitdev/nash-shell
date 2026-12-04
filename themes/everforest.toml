@@ -1,0 +1,3 @@
+# Everforest's soft greens and warm yellows.
+prompt_left = "{#a7c080}{cwd}{reset}{#dbbc7f}{branch}{reset} {arrow} "
+prompt_right = "{fail}"

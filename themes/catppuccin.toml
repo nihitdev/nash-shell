@@ -1,0 +1,3 @@
+# Catppuccin Mocha.
+prompt_left = "{#cba6f7}{cwd}{reset}{#94e2d5}{branch}{reset} {arrow} "
+prompt_right = "{#a6adc8}{fail}{reset}"

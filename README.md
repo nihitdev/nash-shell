@@ -51,7 +51,7 @@ to your existing Starship prompt when you want to.
 | **Your own configuration** | Nash commands for settings, aliases, environment variables, startup tools, hooks, and keybindings. |
 | **Two prompt engines** | A native prompt by default; optional Starship with your existing configuration, status, duration, directory, and job context. |
 | **Job control** | Background pipelines, foreground terminal handoff, Ctrl-C, Ctrl-Z, `jobs`, `fg`, `bg`, and `wait`. |
-| **Native themes** | Minimal, Classic, Modern, Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Nord, Dracula, Monochrome, and the custom Nebula theme. |
+| **Native themes** | 19 bundled prompt styles, including Miku, Catppuccin, Tokyo Night, Monochrome, Everforest, Kanagawa, and Solarized. |
 
 ## Quick start
 
@@ -161,16 +161,18 @@ fallback when no `config.nash` exists. Bash, Zsh, and Fish startup files are not
 
 ### Make the native prompt yours
 
-After installing, select a theme:
+Run `theme` in Nash to list the bundled themes. After installing, try one in your
+current session:
 
 ```sh
-config set prompt.theme catppuccin
+theme miku
 ```
 
-Other names: `minimal`, `classic`, `modern`, `rose-pine`, `tokyo-night`, `gruvbox`, `nord`,
-`dracula`, and `monochrome`. Templates support directory, branch, status, time, ANSI palette
-colors, and true color. Native/editor colors respect `NO_COLOR` and `TERM=dumb`.
-See [prompt customization](docs/CONFIGURATION.md#native-prompt-and-themes).
+Add `config set prompt.theme miku` to `config.nash` to keep it. From the repository
+root, preview it without installing with `theme ./themes/miku.toml`.
+
+See the [theme catalog and customization guide](docs/CONFIGURATION.md#native-prompt-and-themes)
+for all 19 themes, custom TOML templates, and the full prompt token reference.
 
 ### Bring your Starship prompt
 

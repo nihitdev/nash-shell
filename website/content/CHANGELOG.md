@@ -2,6 +2,9 @@
 
 ## 0.2.0 — unreleased
 
+- Add TOML prompt themes for Miku, Catppuccin, Tokyo Night, Monochrome, Everforest,
+  Kanagawa, and Solarized. Keep legacy theme files loadable.
+
 - Extend gray autosuggestions beyond history with idle-debounced command/path/variable predictions;
   preserve recent history priority, append-only acceptance, and suppress external queries while typing.
 
