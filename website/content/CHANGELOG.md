@@ -2,6 +2,8 @@
 
 ## 0.2.0 — unreleased
 
+- Add the `nash-shell-git` AUR package and local APT packages, with Ubuntu package installation checks in CI.
+
 - Add TOML prompt themes for Miku, Catppuccin, Tokyo Night, Monochrome, Everforest,
   Kanagawa, and Solarized. Keep legacy theme files loadable.
 

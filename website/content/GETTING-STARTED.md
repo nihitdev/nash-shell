@@ -1,5 +1,13 @@
 # Getting started
 
+## Install with a package manager
+
+On Arch Linux, run `yay -S nash-shell-git` to install the development build from
+the [AUR](https://aur.archlinux.org/packages/nash-shell-git). Then run `nash`.
+
+For other AUR helpers and local APT packages, see the
+[packaging guide](../packaging/README.md).
+
 ## Build and install
 
 From the repository, install a C++23 compiler, CMake, toml++ 3 and Python 3 using your package

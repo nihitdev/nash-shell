@@ -16,6 +16,28 @@ jobs:
       - run: ctest --test-dir build --output-on-failure
         env:
           ASAN_OPTIONS: detect_leaks=1
+  deb-package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y dpkg-dev file libtomlplusplus-dev
+      - run: cmake -S . -B build-deb -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF
+      - run: cmake --build build-deb --parallel 2
+      - run: cpack --config build-deb/CPackConfig.cmake -B build-deb/packages
+      - name: Verify APT installation and removal
+        run: |
+          sudo apt-get install -y ./build-deb/packages/nash_*.deb
+          /usr/bin/nash --version
+          test "$(/usr/bin/nash -c 'theme miku && config get prompt.theme')" = miku
+          sudo apt-get remove -y nash
+          test ! -e /usr/bin/nash
+          test ! -e /usr/share/nash/themes/miku.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nash-ubuntu-24.04
+          path: build-deb/packages/nash_*.deb
+          if-no-files-found: error
+
   formatting:
     runs-on: ubuntu-24.04
     steps:

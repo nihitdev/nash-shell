@@ -59,6 +59,15 @@ You need a **C++23 compiler**, **CMake 3.20+**, **toml++ 3+**, and **Python 3** 
 External tools such as Starship and Fastfetch are optional. toml++ remains a dependency for
 older Nash configuration files; new configurations use `config.nash`.
 
+On Arch Linux, install the development build from the AUR:
+
+```sh
+yay -S nash-shell-git
+```
+
+For other AUR helpers and local Debian or Ubuntu packages, see the
+[packaging guide](packaging/README.md).
+
 <details>
 <summary><strong>Install build dependencies — Debian / Ubuntu</strong></summary>
 
